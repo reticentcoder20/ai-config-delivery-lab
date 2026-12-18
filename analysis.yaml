@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: canary-content-check
+spec:
+  metrics:
+  - name: canary-returns-ok
+    count: 3            # take 3 measurements
+    interval: 10s       # 10 seconds apart
+    failureLimit: 0     # a single failed measurement fails the analysis
+    provider:
+      job:
+        spec:
+          backoffLimit: 0
+          template:
+            spec:
+              restartPolicy: Never
+              containers:
+              - name: check
+                image: curlimages/curl:latest
+                command: ["sh", "-c"]
+                args:
+                - |
+                  body=$(curl -s --max-time 5 http://web-canary/)
+                  echo "canary returned: $body"
+                  echo "$body" | grep -q "^OK"

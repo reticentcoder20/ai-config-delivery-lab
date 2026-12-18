@@ -29,13 +29,15 @@ spec:
       volumes:
       - name: content
         configMap:
-          name: web-content-v5
+          name: web-content-v7
   strategy:
     canary:
       canaryService: web-canary
       stableService: web-stable
       steps:
       - setWeight: 25
-      - pause: {}
+      - analysis:
+          templates:
+          - templateName: canary-content-check
       - setWeight: 50
       - pause: {duration: 30s}
