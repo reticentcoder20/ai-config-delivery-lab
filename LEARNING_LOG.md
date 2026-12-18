@@ -29,3 +29,14 @@
 - pause: {} waits for a human; pause with duration = bake time
 - abort returns traffic to stable but leaves the Rollout Degraded until
   the desired state in the file is reverted
+
+  ## Week 2, Session 3: automated analysis
+- AnalysisTemplate with a Job provider: a curl check against web-canary, 3 measurements
+- Good change (v7): analysis passed, rollout promoted itself to 100%
+- Bad change (v8): pod passed readiness (HTTP 200) but served "ERROR";
+  analysis failed and Argo aborted and rolled back on its own
+- This closes the Week 1 gap: Kubernetes alone would have rolled v8 to 100%
+- Still open: the check tests content, not real health signals (latency, error rate);
+  Week 3 replaces it with Prometheus metrics
+
+  
