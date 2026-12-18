@@ -39,4 +39,33 @@
 - Still open: the check tests content, not real health signals (latency, error rate);
   Week 3 replaces it with Prometheus metrics
 
-  
+  # Week 2: Progressive delivery with Argo Rollouts
+
+Setup: same kind cluster; the nginx Deployment replaced by an Argo Rollout (4 replicas),
+with web-stable and web-canary Services and versioned ConfigMaps (v4 to v8).
+
+## What Argo Rollouts closed from the Week 1 gaps
+
+| Week 1 gap | What closed it |
+| --- | --- |
+| No staged exposure: a change went to every pod | Canary steps: 25%, then 50%, then 100% |
+| No bake time | pause steps: indefinite (wait for a human) or timed |
+| A change that passes readiness but is wrong rolls out fully | Automated analysis during the canary: v8 returned HTTP 200 (readiness passed) but served "ERROR"; the analysis caught it |
+| No automatic rollback | A failed analysis made Argo abort on its own and keep traffic on stable |
+
+## Design lessons
+
+- **Config must be versioned and immutable.** Editing one shared ConfigMap would have
+  changed the stable pods too and made the canary meaningless. Each version got its
+  own ConfigMap, and old versions stayed untouched as rollback targets.
+- **Abort fixes traffic, not intent.** After an abort, the Rollout showed Degraded until
+  I reverted the desired version in the file. Something has to revert the change at
+  its source, or the next apply re-ships it.
+- **The analysis is only as good as its signal.** My check tested page content, which
+  caught this specific failure. Real services fail in ways a content check misses.
+
+## Still open (next weeks)
+
+- Real health signals: latency, error rate, saturation, from Prometheus (Week 3)
+- AI-specific signals: time to first token, tokens per second, KV cache usage (Week 5)
+- Fleet-style rollout across many nodes in waves, beyond one service's replicas (Week 6)
