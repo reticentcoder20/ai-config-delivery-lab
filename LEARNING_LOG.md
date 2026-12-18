@@ -20,3 +20,12 @@
 - Controller runs in its own namespace (argo-rollouts)
 - kubectl plugin: kubectl argo rollouts ...
 - Dashboard at localhost:3100
+
+## 2026-12-17
+## Week 2, Session 2: first canary
+- Versioned ConfigMaps (v4, v5, v6): stable and canary must read different config,
+  and old versions stay untouched as rollback targets
+- Rollout = Deployment + strategy steps; first revision skips canary steps
+- pause: {} waits for a human; pause with duration = bake time
+- abort returns traffic to stable but leaves the Rollout Degraded until
+  the desired state in the file is reverted
