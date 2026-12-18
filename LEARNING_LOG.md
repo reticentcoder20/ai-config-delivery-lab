@@ -69,3 +69,21 @@ with web-stable and web-canary Services and versioned ConfigMaps (v4 to v8).
 - Real health signals: latency, error rate, saturation, from Prometheus (Week 3)
 - AI-specific signals: time to first token, tokens per second, KV cache usage (Week 5)
 - Fleet-style rollout across many nodes in waves, beyond one service's replicas (Week 6)
+## 2026-12-18: Week 3, Session 1 (Prometheus)
+- Installed Prometheus with Helm, server only (values in monitoring/prometheus-values.yaml)
+- Prometheus scrapes metrics from apps; PromQL queries them
+- rate(counter[1m]) = per-second rate; sum by (label) = group by
+- p95 latency = histogram_quantile(0.95, sum by (le) (rate(..._bucket[5m])))
+
+### First p95 query returned ~13s, which was misleading
+- Cause: /api/v1/notifications/live is a long-lived UI stream (~44s "duration");
+  mixing all handlers let it skew the percentile
+- Fix: filter it out with a label filter: {handler!="/api/v1/notifications/live"} -> ~0.095s
+
+### Lessons for choosing rollout health signals
+- Scope: filter to requests that represent real users; one long-lived
+  connection can make a healthy service look broken (false alarm)
+- Resolution: 0.095 just means "under the smallest bucket (0.1s)";
+  buckets must be fine-grained around the threshold you gate on
+- NaN = no requests in the window; a quiet canary returns NaN, so the
+  analysis needs an explicit rule for it, or it may pass by default
